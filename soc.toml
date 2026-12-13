@@ -1,0 +1,10 @@
+schema_version = 2
+
+[soc]
+name = "sm8850"
+description = "Qualcomm SM8850P (Snapdragon 8 Elite Gen 5, 'canoe'/'kaanapali') - OPD2513 iceland facts"
+source_repository = "https://github.com/Xlie-Electronic-Customs/linux"
+# source_revision = "TODO: pin the mainline revision once the kaanapali branch settles"
+
+[components]
+include = ["ArmCpu", "ArmDTPlatform"]

@@ -1,0 +1,8 @@
+# SoC patch paths for xnu-12377, one per line in application order.
+# platform-power.patch adds the XNU_SHENG_PMGR hook block in bsd_init.c that the
+# os-level zzz-boot-progress.patch context expects (same arrangement as the public
+# Sunshineix/UniXNU-sm8850-common feed and UniXNU-sm8550-common).
+# native-smp-secondary.patch numbers secondary CPUs by MPIDR Affinity1, which SM8850P
+# Oryon V3 uses for its two prime cores (0x10000 / 0x10100).
+platform-power.patch
+native-smp-secondary.patch

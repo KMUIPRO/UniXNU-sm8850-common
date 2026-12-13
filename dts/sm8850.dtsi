@@ -1,0 +1,114 @@
+// SPDX-License-Identifier: BSD-3-Clause
+// Qualcomm SM8850P (canoe / kaanapali) SoC-level device tree include for UniXNU.
+// Reconstructed for OPD2513 "iceland" (OnePlus Pad 3 Pro, 12GB+256GB unit) from:
+//   - device-evidence/fdt.live.dts.txt (live FDT captured from the 12GB+256GB unit)
+//   - Sunshineix/UniXNU-sm8850-common dts/sm8850.dtsi (public SM8850 skeleton)
+//   - UniXNU/UniXNU-sm8550-common dts/sm8550.dtsi (reference layout)
+// Values verified against the iceland live FDT:
+//   gic      /soc/interrupt-controller@17000000  reg 0x17000000/0x10000 0x17080000/0x200000
+//            redistributor-stride 0x40000
+//   cpus     8 Oryon V3: cpu@0..500 (6xM) + cpu@10000,cpu@10100 (2xP), timebase 19.2 MHz
+//   ufs      /soc/ufshc@1d84000, reg 0x1d84000/0x3000 0x1d88000/0x18000 0x1da5000/0x2000
+//            0x1da4000/0x10, SPI 265, iommus apps-smmu SID 0x60
+//   phy      /soc/ufsphy_mem@1d80000, "qcom,ufs-phy-qmp-v4-canoe", reg 0x1d80000/0x2000
+//   smmu     /soc/apps-smmu@15000000, "qcom,qsmmu-v500", reg 0x15000000/0x100000
+//   uart     /soc/serial@a9c000, "qcom,geni-debug-uart", reg 0xa9c000/0x4000, SPI 343
+//   gpu      /soc/kgsl-3d0@3d00000, reg 0x3d00000/0x40000 0x3d50000/0x10000 0x3d61000/0x3000
+//            0x3d9e000/0x2000 0x1110000/0x8000, SPI 300 + SPI 80 (disabled for now)
+// NOTE: no /dts-v1/ directive here - this file is included by the board dts via
+// dtc /include/, and the /dts-v1/ marker belongs to the top-level board file only.
+
+/ {
+    compatible = "qcom,sm8850";
+    #address-cells = <2>;
+    #size-cells = <2>;
+    interrupt-parent = <&gic>;
+
+    cpus {
+        #address-cells = <2>;
+        #size-cells = <0>;
+        timebase-frequency = <19200000>;
+        cpu0: cpu@0 { device_type = "cpu"; compatible = "arm,armv8"; reg = <0 0x0>; };
+        cpu1: cpu@100 { device_type = "cpu"; compatible = "arm,armv8"; reg = <0 0x100>; };
+        cpu2: cpu@200 { device_type = "cpu"; compatible = "arm,armv8"; reg = <0 0x200>; };
+        cpu3: cpu@300 { device_type = "cpu"; compatible = "arm,armv8"; reg = <0 0x300>; };
+        cpu4: cpu@400 { device_type = "cpu"; compatible = "arm,armv8"; reg = <0 0x400>; };
+        cpu5: cpu@500 { device_type = "cpu"; compatible = "arm,armv8"; reg = <0 0x500>; };
+        cpu6: cpu@10000 { device_type = "cpu"; compatible = "arm,armv8"; reg = <0 0x10000>; };
+        cpu7: cpu@10100 { device_type = "cpu"; compatible = "arm,armv8"; reg = <0 0x10100>; };
+    };
+
+    psci {
+        compatible = "arm,psci-1.0";
+        method = "smc";
+    };
+
+    soc@0 {
+        compatible = "simple-bus";
+        #address-cells = <2>;
+        #size-cells = <2>;
+        ranges;
+
+        gic: interrupt-controller@17000000 {
+            compatible = "arm,gic-v3";
+            unixnu,adt-name = "intc";
+            reg = <0 0x17000000 0 0x10000>, <0 0x17080000 0 0x200000>;
+            #interrupt-cells = <4>;
+            #address-cells = <0>;
+            interrupt-controller;
+            redistributor-stride = <0 0x40000>;
+        };
+
+        apps_smmu: iommu@15000000 {
+            compatible = "qcom,qsmmu-v500";
+            unixnu,adt-name = "apps-smmu";
+            reg = <0 0x15000000 0 0x100000>;
+            #iommu-cells = <2>;
+            status = "disabled";
+        };
+
+        ufshc: ufshc@1d84000 {
+            compatible = "qcom,ufshc";
+            unixnu,adt-name = "ufshc";
+            reg = <0 0x1d84000 0 0x3000>, <0 0x1d88000 0 0x18000>,
+                  <0 0x1da5000 0 0x2000>, <0 0x1da4000 0 0x10>;
+            reg-names = "ufs_mem", "ice", "mcq_sqd", "mcq_vs";
+            interrupts = <0 265 4 0>;
+            iommus = <&apps_smmu 0x60 0>;
+            status = "disabled";
+        };
+
+        ufsphy_mem: ufsphy_mem@1d80000 {
+            compatible = "qcom,ufs-phy-qmp-v4-canoe";
+            unixnu,adt-name = "ufsphy";
+            reg = <0 0x1d80000 0 0x2000>;
+            status = "disabled";
+        };
+
+        serial@a9c000 {
+            compatible = "qcom,geni-debug-uart";
+            reg = <0 0xa9c000 0 0x4000>;
+            interrupts = <0 343 4 0>;
+            status = "okay";
+        };
+
+        gpu: kgsl-3d0@3d00000 {
+            compatible = "qcom,adreno-44050a01", "qcom,adreno";
+            reg = <0 0x3d00000 0 0x40000>, <0 0x3d50000 0 0x10000>,
+                  <0 0x3d61000 0 0x3000>, <0 0x3d9e000 0 0x2000>,
+                  <0 0x1110000 0 0x8000>;
+            reg-names = "kgsl_3d0_reg_memory", "cx_mem", "cx_dbgc", "cx_misc", "qdss_gfx";
+            interrupts = <0 300 4 0>, <0 80 4 0>;
+            interrupt-names = "kgsl_3d0_irq", "cx_host_irq";
+            iommus = <&gpu_smmu 0 0>;
+            status = "disabled";
+        };
+
+        gpu_smmu: iommu@3da0000 {
+            compatible = "qcom,qsmmu-v500", "qcom,adreno-smmu";
+            reg = <0 0x3da0000 0 0x40000>;
+            #iommu-cells = <2>;
+            status = "disabled";
+        };
+    };
+};
