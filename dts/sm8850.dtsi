@@ -74,7 +74,9 @@
                   <0 0x1da5000 0 0x2000>, <0 0x1da4000 0 0x10>;
             reg-names = "ufs_mem", "ice", "mcq_sqd", "mcq_vs";
             interrupts = <0 265 4 0>;
-            iommus = <&apps_smmu 0x60 0>;
+            /* iommus = <&apps_smmu 0x60 0> removed: apps_smmu stays disabled (Gunyah does not allow
+             * its global registers to be touched) and the UniXNU device tree check requires an
+             * enabled iommu target for iommus; the iceland UFS driver does not use the SMMU. */
             status = "disabled";
         };
 
@@ -100,7 +102,7 @@
             reg-names = "kgsl_3d0_reg_memory", "cx_mem", "cx_dbgc", "cx_misc", "qdss_gfx";
             interrupts = <0 300 4 0>, <0 80 4 0>;
             interrupt-names = "kgsl_3d0_irq", "cx_host_irq";
-            iommus = <&gpu_smmu 0 0>;
+            /* iommus = <&gpu_smmu 0 0> removed for the same reason (gpu_smmu is disabled). */
             status = "disabled";
         };
 
